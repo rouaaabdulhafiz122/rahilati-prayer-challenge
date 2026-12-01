@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلتي مع الصلاة | تحدّي 90 يوماً</title>
+<style>
+:root{--pink:#c83e7d;--rose:#f8dce9;--pale:#fff6fa;--ink:#71314f;--line:#efb8d0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff4f8,#fce5ef);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+main{max-width:900px;margin:24px auto;padding:16px}.shell{background:#fff;border:1px solid #f1c5d8;border-radius:24px;overflow:hidden;box-shadow:0 12px 35px #a63b6818}
+header{text-align:center;padding:28px 18px;background:linear-gradient(120deg,#fff0f6,#f9dce9)}
+h1{margin:0;color:#b52e6d;font-size:clamp(25px,5vw,38px)}header p{margin:10px 0 0;color:#9c5676}
+.crown{font-size:24px}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px;background:#fffafd;border-bottom:1px solid #f4d5e3}
+button,.btn{border:0;border-radius:14px;padding:11px 16px;background:#f8e0eb;color:#9c2f64;font-weight:bold;cursor:pointer;font-size:14px}
+button.active,button.primary{background:var(--pink);color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+.content{padding:22px}.panel{background:#fffafd;border:1px solid #f1c6d9;border-radius:18px;padding:18px;margin-bottom:16px}
+h2{font-size:20px;color:#b52e6d;margin:0 0 14px}h3{font-size:16px;margin:0 0 12px}
+label{display:block;font-weight:bold;margin:10px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.muted{color:#9b7185;font-size:13px;line-height:1.7}.progress{height:10px;border-radius:20px;background:#f4dce7;overflow:hidden;margin:10px 0}.bar{height:100%;background:linear-gradient(90deg,#d94d8d,#ee91b8);width:0}
+.prayers{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.prayer{border:1px solid #efc2d6;background:#fff;border-radius:14px;padding:13px;display:flex;align-items:center;gap:9px;cursor:pointer}
+.prayer input{width:19px;height:19px;accent-color:#c83e7d}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.stat{background:#fff;border:1px solid #f0c8da;border-radius:15px;padding:14px;text-align:center}.num{font-size:26px;color:#c33d7b;font-weight:bold}
+table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden}th,td{padding:11px 8px;border-bottom:1px solid #f2dce6;text-align:center;font-size:14px}th{background:#fbe6ef;color:#9c2f64}
+.notice{background:#fff4e8;border:1px solid #f2d1a6;border-radius:12px;padding:12px;color:#815b32;font-size:13px;line-height:1.7}
+footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
+.hidden{display:none!important}.empty{padding:20px;text-align:center;color:#a16b84}
+@media(max-width:560px){main{padding:9px;margin:8px auto}.content{padding:13px}.panel{padding:14px}}
+</style>
+</head>
+<body><main><div class="shell">
+<header><div class="crown">👑 🌸 👑</div><h1>رحلتي مع الصلاة</h1><p>ثلاثة أشهر من القرب من الله • 1 ديسمبر 2026 – 28 فبراير 2027</p></header>
+<nav class="tabs"><button id="studentTab" class="active" onclick="show('student')">صفحة المشاركة</button><button id="teacherTab" onclick="show('teacher')">لوحة المعلمة</button></nav>
+<section id="student" class="content">
+<div class="panel"><h2>أهلاً يا بطلة! 🌷</h2><label for="girl">اختاري اسمكِ</label><select id="girl" onchange="loadGirl()"><option value="">— اختاري اسمك من القائمة —</option></select><p class="muted">إذا لم يظهر اسمكِ، أخبري المعلمة لتضيفه إلى القائمة.</p></div>
+<div id="girlArea" class="hidden">
+<div class="panel"><div class="row"><div><h2 id="hello">أهلاً بكِ!</h2><div class="muted" id="dayText"></div></div><div style="text-align:left"><span class="crown">⭐ 👑</span></div></div>
+<div class="stats"><div class="stat"><div class="num" id="total">0</div><div class="muted">صلاة مسجّلة</div></div><div class="stat"><div class="num" id="days">0</div><div class="muted">يوم فيه تسجيل</div></div><div class="stat"><div class="num" id="percent">0%</div><div class="muted">من أيام التحدي</div></div></div>
+<div class="progress"><div class="bar" id="progress"></div></div>
+</div>
+<div class="panel"><h2>صلوات اليوم</h2><label for="date">اختاري التاريخ</label><input type="date" id="date" min="2026-12-01" max="2027-02-28" value="2026-12-01" onchange="loadDay()"><div class="prayers" id="prayers"></div><p class="muted">ضعي علامة بعد أداء الصلاة. يمكنكِ تعديل تسجيل اليوم إذا أخطأتِ.</p><button class="primary" onclick="saveDay()">حفظ تسجيل اليوم</button><span id="saveMsg" class="muted" style="margin-right:10px"></span></div>
+</div>
+<div id="noGirl" class="empty">اختاري اسمكِ أولاً لتبدئي تسجيل صلواتكِ 💗</div>
+</section>
+<section id="teacher" class="content hidden">
+<div class="notice"><b>وضع النموذج التجريبي:</b> البيانات محفوظة على هذا الجهاز والمتصفح فقط، ولا تصل تلقائياً إلى جهاز المعلمة أو أجهزة الطالبات. لا تستخدميه لجمع بيانات حقيقية قبل ربطه بقاعدة بيانات آمنة ونشره.</div>
+<div class="panel"><h2>إدارة المشاركات</h2><label for="newName">إضافة اسم مشاركة</label><div class="row"><input id="newName" placeholder="اكتبي الاسم الأول أو رمزاً خاصاً"><button class="primary" style="flex:0 0 auto" onclick="addGirl()">إضافة</button></div><p class="muted">يمكنكِ استخدام الاسم الأول أو رمز بدلاً من الاسم الكامل.</p><div id="roster" class="muted"></div></div>
+<div class="panel"><h2>ملخص التحدي</h2><div class="stats"><div class="stat"><div class="num" id="girlsCount">0</div><div class="muted">المشاركات</div></div><div class="stat"><div class="num" id="allPrayers">0</div><div class="muted">مجموع الصلوات المسجلة</div></div></div>
+<div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>المشاركة</th><th>الصلوات</th><th>الأيام المسجلة</th><th>التقدم</th></tr></thead><tbody id="report"></tbody></table></div>
+<button class="primary" onclick="exportCSV()" style="margin-top:14px">تصدير التقرير CSV</button></div>
+</section>
+<footer>«الصلاة لقاء يتجدد مع الله» 💗</footer></div></main>
+<script>
+const KEY='rahilati_prayer_demo_v1', namesKey='rahilati_roster_demo_v1';
+const prayerNames=['الفجر 🌅','الظهر ☀️','العصر 🌤️','المغرب 🌇','العشاء 🌙'];
+let db=JSON.parse(localStorage.getItem(KEY)||'{}'), roster=JSON.parse(localStorage.getItem(namesKey)||'[]');
+const start='2026-12-01',end='2027-02-28';
+function save(){localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(namesKey,JSON.stringify(roster))}
+function show(which){document.getElementById('student').classList.toggle('hidden',which!=='student');document.getElementById('teacher').classList.toggle('hidden',which!=='teacher');document.getElementById('studentTab').classList.toggle('active',which==='student');document.getElementById('teacherTab').classList.toggle('active',which==='teacher');if(which==='teacher')renderTeacher()}
+function refreshNames(){let s=document.getElementById('girl'),v=s.value;s.innerHTML='<option value="">— اختاري اسمك من القائمة —</option>'+roster.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');s.value=v}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadGirl(){let n=document.getElementById('girl').value;document.getElementById('girlArea').classList.toggle('hidden',!n);document.getElementById('noGirl').classList.toggle('hidden',!!n);if(n){document.getElementById('hello').textContent='أهلاً يا '+n+'!';loadDay();renderStats()}}
+function loadDay(){let n=document.getElementById('girl').value,d=document.getElementById('date').value;let data=(db[n]||{})[d]||[];document.getElementById('prayers').innerHTML=prayerNames.map((p,i)=>`<label class="prayer"><input type="checkbox" value="${i}" ${data.includes(i)?'checked':''}>${p}</label>`).join('');document.getElementById('saveMsg').textContent=''}
+function saveDay(){let n=document.getElementById('girl').value,d=document.getElementById('date').value;if(!n||d<start||d>end)return;let arr=[...document.querySelectorAll('#prayers input:checked')].map(x=>+x.value);db[n]=db[n]||{};if(arr.length)db[n][d]=arr;else delete db[n][d];save();renderStats();document.getElementById('saveMsg').textContent='تم حفظ تسجيلكِ على هذا الجهاز ✓'}
+function renderStats(){let n=document.getElementById('girl').value;if(!n)return;let days=Object.keys(db[n]||{}),total=days.reduce((s,d)=>s+db[n][d].length,0),elapsed=Math.max(0,Math.min(90,Math.floor((new Date()-new Date(start+'T00:00:00'))/86400000)+1));document.getElementById('total').textContent=total;document.getElementById('days').textContent=days.length;document.getElementById('percent').textContent=Math.round(days.length/90*100)+'%';document.getElementById('progress').style.width=(Math.min(90,elapsed)/90*100)+'%';document.getElementById('dayText').textContent='رحلتكِ من 1 ديسمبر 2026 إلى 28 فبراير 2027 • '+elapsed+' / 90 يوماً'}
+function addGirl(){let x=document.getElementById('newName'),n=x.value.trim();if(!n)return;if(roster.includes(n)){alert('هذا الاسم موجود بالفعل.');return}roster.push(n);save();x.value='';refreshNames();renderTeacher()}
+function renderTeacher(){document.getElementById('girlsCount').textContent=roster.length;let all=0;document.getElementById('roster').textContent=roster.length?'الأسماء: '+roster.join('، '):'لم تتم إضافة أسماء بعد.';document.getElementById('report').innerHTML=roster.map(n=>{let days=Object.keys(db[n]||{}),count=days.reduce((s,d)=>s+db[n][d].length,0);all+=count;return `<tr><td>${esc(n)}</td><td>${count}</td><td>${days.length}</td><td>${Math.round(days.length/90*100)}%</td></tr>`}).join('')||'<tr><td colspan="4">أضيفي أسماء المشاركات لعرض التقرير.</td></tr>';document.getElementById('allPrayers').textContent=all}
+function exportCSV(){let rows=[['الاسم','عدد الصلوات المسجلة','الأيام المسجلة','نسبة الأيام']];roster.forEach(n=>{let ds=Object.keys(db[n]||{}),c=ds.reduce((s,d)=>s+db[n][d].length,0);rows.push([n,c,ds.length,Math.round(ds.length/90*100)+'%'])});let csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='تقرير-تحدي-الصلاة.csv';a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('date').value=start;refreshNames();renderTeacher();
+</script></body></html>
