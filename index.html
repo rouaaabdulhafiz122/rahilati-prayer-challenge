@@ -169,36 +169,29 @@ function esc(s) {
     '"': '&quot;',
     "'": '&#39;'
   }[c]));
-}
-
 async function api(action, data = {}, token = '') {
   const headers = {
     'Content-Type': 'application/json',
     'apikey': SUPABASE_KEY
   };
 
-if (token) {
-  headers['x-student-token'] = token;
-  if (action === 'teacher_report' || action === 'teacher_add_student') {
-  const { data: { session } } = await supabaseClient.auth.getSession();
-
-  if (!session) {
-    throw new Error('يرجى تسجيل دخول المعلمة');
+  if (token) {
+    headers['x-student-token'] = token;
   }
 
-  headers['Authorization'] = `Bearer ${session.access_token}`;
-}
-}
+  if (
+    action === 'teacher_report' ||
+    action === 'teacher_add_student'
+  ) {
+    const { data: { session } } =
+      await supabaseClient.auth.getSession();
 
-if (action === 'teacher_report' || action === 'teacher_add_student') {
-  const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) {
+      throw new Error('يرجى تسجيل دخول المعلمة');
+    }
 
-  if (!session) {
-    throw new Error('يرجى تسجيل دخول المعلمة');
+    headers['Authorization'] = `Bearer ${session.access_token}`;
   }
-
-  headers['Authorization'] = `Bearer ${session.access_token}`;
-}
 
   const response = await fetch(FUNCTION_URL, {
     method: 'POST',
@@ -212,68 +205,8 @@ if (action === 'teacher_report' || action === 'teacher_add_student') {
     throw new Error(result.message || 'حدث خطأ');
   }
 
-    return result;
+  return result;
 }
-
-function show(which) {
-  if (which === 'teacher') {
-    const session = window.teacherSession;
-    if (!session) {
-      showTeacherLogin();
-      return;
-    }
-  }
-
-  document.getElementById('student').classList.toggle(
-    'hidden', which !== 'student'
-  );
-
-  document.getElementById('teacherLogin').classList.toggle(
-    'hidden', which !== 'teacherLogin'
-  );
-
-  document.getElementById('teacher').classList.toggle(
-    'hidden', which !== 'teacher'
-  );
-
-  document.getElementById('studentTab').classList.toggle(
-    'active', which === 'student'
-  );
-
-  document.getElementById('teacherLoginTab').classList.toggle(
-    'active', which === 'teacherLogin'
-  );
-
-  document.getElementById('teacherTab').classList.toggle(
-    'active', which === 'teacher'
-  );
-}
-
-function showTeacherLogin() {
-  show('teacherLogin');
-}
-
-function loadGirl() {
-  const name = document.getElementById('girl').value.trim();
-
-  document.getElementById('girlArea').classList.toggle('hidden', !name);
-  document.getElementById('studentDashboard').classList.add('hidden');
-  document.getElementById('noGirl').classList.toggle('hidden', !!name);
-
-  document.getElementById('loginMsg').textContent = '';
-  document.getElementById('studentPin').value = '';
-}
-
-async function studentLogin() {
-  const name = document.getElementById('girl').value.trim();
-  const pin = document.getElementById('studentPin').value;
-  const msg = document.getElementById('loginMsg');
-
-  if (!name || !/^\d{6}$/.test(pin)) {
-    msg.textContent = 'أدخلي الاسم والرمز المكوّن من 6 أرقام.';
-    return;
-  }
-
   msg.textContent = 'جارٍ التحقق من بيانات الدخول...';
 
   try {
