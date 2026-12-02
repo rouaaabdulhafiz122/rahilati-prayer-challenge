@@ -179,6 +179,15 @@ async function api(action, data = {}, token = '') {
 
 if (token) {
   headers['x-student-token'] = token;
+  if (action === 'teacher_report' || action === 'teacher_add_student') {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session) {
+    throw new Error('يرجى تسجيل دخول المعلمة');
+  }
+
+  headers['Authorization'] = `Bearer ${session.access_token}`;
+}
 }
 
 if (action === 'teacher_report' || action === 'teacher_add_student') {
