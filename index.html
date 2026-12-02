@@ -32,10 +32,35 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
 </head>
 <body><main><div class="shell">
 <header><div class="crown">👑 🌸 👑</div><h1>رحلتي مع الصلاة</h1><p>ثلاثة أشهر من القرب من الله • 1 ديسمبر 2026 – 28 فبراير 2027</p></header>
-<nav class="tabs"><button id="studentTab" class="active" onclick="show('student')">صفحة المشاركة</button><button id="teacherTab" onclick="show('teacher')">لوحة المعلمة</button></nav>
+<nav class="tabs"><button id="studentTab" class="active" onclick="show('student')">صفحة المشاركة</button><button id="teacherTab" hidden onclick="show('teacher')">لوحة المعلمة</button></nav>
 <section id="student" class="content">
-<div class="panel"><h2>أهلاً يا بطلة! 🌷</h2><label for="girl">اختاري اسمكِ</label><select id="girl" onchange="loadGirl()"><option value="">— اختاري اسمك من القائمة —</option></select><p class="muted">إذا لم يظهر اسمكِ، أخبري المعلمة لتضيفه إلى القائمة.</p></div>
+<div class="panel">
+  <h2>أهلاً يا بطلة! 🌷</h2>
+  <label for="girl">أدخلي اسمكِ</label>
+  <input
+    id="girl"
+    type="text"
+    placeholder="أدخلي اسمكِ"
+    oninput="loadGirl()"
+  >
+  <p class="muted">أدخلي الاسم الذي أعطتكِ إياه المعلمة.</p>
+</div>
 <div id="girlArea" class="hidden">
+  <div class="panel">
+    <label for="studentPin">رمز الدخول الخاص بكِ</label>
+    <input
+      id="studentPin"
+      type="password"
+      inputmode="numeric"
+      maxlength="6"
+      placeholder="أدخلي الرمز المكوّن من 6 أرقام"
+    >
+       <button type="button" onclick="studentLogin()">دخول</button>
+    <p id="loginMsg" class="muted"></p>
+  </div>
+</div>
+
+<div id="studentDashboard" class="hidden">
 <div class="panel"><div class="row"><div><h2 id="hello">أهلاً بكِ!</h2><div class="muted" id="dayText"></div></div><div style="text-align:left"><span class="crown">⭐ 👑</span></div></div>
 <div class="stats"><div class="stat"><div class="num" id="total">0</div><div class="muted">صلاة مسجّلة</div></div><div class="stat"><div class="num" id="days">0</div><div class="muted">يوم فيه تسجيل</div></div><div class="stat"><div class="num" id="percent">0%</div><div class="muted">من أيام التحدي</div></div></div>
 <div class="progress"><div class="bar" id="progress"></div></div>
@@ -53,20 +78,243 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
 </section>
 <footer>«الصلاة لقاء يتجدد مع الله» 💗</footer></div></main>
 <script>
-const KEY='rahilati_prayer_demo_v1', namesKey='rahilati_roster_demo_v1';
-const prayerNames=['الفجر 🌅','الظهر ☀️','العصر 🌤️','المغرب 🌇','العشاء 🌙'];
-let db=JSON.parse(localStorage.getItem(KEY)||'{}'), roster=JSON.parse(localStorage.getItem(namesKey)||'[]');
-const start='2026-12-01',end='2027-02-28';
-function save(){localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(namesKey,JSON.stringify(roster))}
-function show(which){document.getElementById('student').classList.toggle('hidden',which!=='student');document.getElementById('teacher').classList.toggle('hidden',which!=='teacher');document.getElementById('studentTab').classList.toggle('active',which==='student');document.getElementById('teacherTab').classList.toggle('active',which==='teacher');if(which==='teacher')renderTeacher()}
-function refreshNames(){let s=document.getElementById('girl'),v=s.value;s.innerHTML='<option value="">— اختاري اسمك من القائمة —</option>'+roster.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');s.value=v}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function loadGirl(){let n=document.getElementById('girl').value;document.getElementById('girlArea').classList.toggle('hidden',!n);document.getElementById('noGirl').classList.toggle('hidden',!!n);if(n){document.getElementById('hello').textContent='أهلاً يا '+n+'!';loadDay();renderStats()}}
-function loadDay(){let n=document.getElementById('girl').value,d=document.getElementById('date').value;let data=(db[n]||{})[d]||[];document.getElementById('prayers').innerHTML=prayerNames.map((p,i)=>`<label class="prayer"><input type="checkbox" value="${i}" ${data.includes(i)?'checked':''}>${p}</label>`).join('');document.getElementById('saveMsg').textContent=''}
-function saveDay(){let n=document.getElementById('girl').value,d=document.getElementById('date').value;if(!n||d<start||d>end)return;let arr=[...document.querySelectorAll('#prayers input:checked')].map(x=>+x.value);db[n]=db[n]||{};if(arr.length)db[n][d]=arr;else delete db[n][d];save();renderStats();document.getElementById('saveMsg').textContent='تم حفظ تسجيلكِ على هذا الجهاز ✓'}
-function renderStats(){let n=document.getElementById('girl').value;if(!n)return;let days=Object.keys(db[n]||{}),total=days.reduce((s,d)=>s+db[n][d].length,0),elapsed=Math.max(0,Math.min(90,Math.floor((new Date()-new Date(start+'T00:00:00'))/86400000)+1));document.getElementById('total').textContent=total;document.getElementById('days').textContent=days.length;document.getElementById('percent').textContent=Math.round(days.length/90*100)+'%';document.getElementById('progress').style.width=(Math.min(90,elapsed)/90*100)+'%';document.getElementById('dayText').textContent='رحلتكِ من 1 ديسمبر 2026 إلى 28 فبراير 2027 • '+elapsed+' / 90 يوماً'}
-function addGirl(){let x=document.getElementById('newName'),n=x.value.trim();if(!n)return;if(roster.includes(n)){alert('هذا الاسم موجود بالفعل.');return}roster.push(n);save();x.value='';refreshNames();renderTeacher()}
-function renderTeacher(){document.getElementById('girlsCount').textContent=roster.length;let all=0;document.getElementById('roster').textContent=roster.length?'الأسماء: '+roster.join('، '):'لم تتم إضافة أسماء بعد.';document.getElementById('report').innerHTML=roster.map(n=>{let days=Object.keys(db[n]||{}),count=days.reduce((s,d)=>s+db[n][d].length,0);all+=count;return `<tr><td>${esc(n)}</td><td>${count}</td><td>${days.length}</td><td>${Math.round(days.length/90*100)}%</td></tr>`}).join('')||'<tr><td colspan="4">أضيفي أسماء المشاركات لعرض التقرير.</td></tr>';document.getElementById('allPrayers').textContent=all}
-function exportCSV(){let rows=[['الاسم','عدد الصلوات المسجلة','الأيام المسجلة','نسبة الأيام']];roster.forEach(n=>{let ds=Object.keys(db[n]||{}),c=ds.reduce((s,d)=>s+db[n][d].length,0);rows.push([n,c,ds.length,Math.round(ds.length/90*100)+'%'])});let csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='تقرير-تحدي-الصلاة.csv';a.click();URL.revokeObjectURL(a.href)}
-document.getElementById('date').value=start;refreshNames();renderTeacher();
+  
+const SUPABASE_URL = 'https://fdekhrkvugvwvoveztfc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_AzXaTi2RFCYocJDbHZ-Mew_T0KGpqbH';
+const FUNCTION_URL = SUPABASE_URL + '/functions/v1/prayer-access';
+
+const start = '2026-12-01';
+const end = '2027-02-28';
+
+const prayerNames = [
+  'الفجر 🌅',
+  'الظهر ☀️',
+  'العصر 🌤️',
+  'المغرب 🌇',
+  'العشاء 🌙'
+];
+
+const prayerKeys = [
+  'fajr',
+  'dhuhr',
+  'asr',
+  'maghrib',
+  'isha'
+];
+
+let studentToken = sessionStorage.getItem('studentToken') || '';
+let currentStudent = '';
+let studentPrayers = {};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+async function api(action, data = {}, token = '') {
+  const headers = {
+    'Content-Type': 'application/json',
+    'apikey': SUPABASE_KEY
+  };
+
+  if (token) headers['x-student-token'] = token;
+
+  const response = await fetch(FUNCTION_URL, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ action, ...data })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || 'حدث خطأ');
+  }
+
+  return result;
+}
+
+function show(which) {
+  document.getElementById('student').classList.toggle(
+    'hidden', which !== 'student'
+  );
+
+  document.getElementById('teacher').classList.toggle(
+    'hidden', which !== 'teacher'
+  );
+
+  document.getElementById('studentTab').classList.toggle(
+    'active', which === 'student'
+  );
+  document.getElementById('teacherTab').classList.toggle(
+    'active', which === 'teacher'
+  );
+} // نهاية show()
+
+function loadGirl() {
+  const name = document.getElementById('girl').value.trim();
+
+  document.getElementById('girlArea').classList.toggle('hidden', !name);
+  document.getElementById('studentDashboard').classList.add('hidden');
+  document.getElementById('noGirl').classList.toggle('hidden', !!name);
+
+  document.getElementById('loginMsg').textContent = '';
+  document.getElementById('studentPin').value = '';
+}
+
+async function studentLogin() {
+  const name = document.getElementById('girl').value.trim();
+  const pin = document.getElementById('studentPin').value;
+  const msg = document.getElementById('loginMsg');
+
+  if (!name || !/^\d{6}$/.test(pin)) {
+    msg.textContent = 'أدخلي الاسم والرمز المكوّن من 6 أرقام.';
+    return;
+  }
+
+  msg.textContent = 'جارٍ التحقق من بيانات الدخول...';
+
+  try {
+    const result = await api('login', {
+      display_name: name,
+      pin
+    });
+
+    studentToken = result.token;
+    currentStudent = result.display_name;
+
+    sessionStorage.setItem('studentToken', studentToken);
+
+    await loadStudentData();
+
+    document.getElementById('hello').textContent =
+      'أهلاً يا ' + currentStudent + '!';
+
+    document.getElementById('studentDashboard').classList.remove('hidden');
+    document.getElementById('girlArea').classList.add('hidden');
+    document.getElementById('noGirl').classList.add('hidden');
+
+    renderStats();
+    loadDay();
+
+  } catch (error) {
+    msg.textContent = error.message;
+  }
+}
+
+async function loadStudentData() {
+  const result = await api('student_load', {}, studentToken);
+
+  studentPrayers = {};
+
+  (result.prayers || []).forEach(item => {
+    if (!studentPrayers[item.prayer_date]) {
+      studentPrayers[item.prayer_date] = [];
+    }
+
+    const index = prayerKeys.indexOf(item.prayer_name);
+
+    if (index !== -1) {
+      studentPrayers[item.prayer_date].push(index);
+    }
+  });
+}
+
+function loadDay() {
+  const date = document.getElementById('date').value;
+  const data = studentPrayers[date] || [];
+
+  document.getElementById('prayers').innerHTML =
+    prayerNames.map((prayer, index) => `
+      <label class="prayer">
+        <input type="checkbox" value="${index}"
+          ${data.includes(index) ? 'checked' : ''}>
+        ${prayer}
+      </label>
+    `).join('');
+
+  document.getElementById('saveMsg').textContent = '';
+}
+
+async function saveDay() {
+  const date = document.getElementById('date').value;
+  const message = document.getElementById('saveMsg');
+
+  if (!studentToken || date < start || date > end) return;
+
+  const prayers = [
+    ...document.querySelectorAll('#prayers input:checked')
+  ].map(input => prayerKeys[Number(input.value)]);
+
+  message.textContent = 'جارٍ الحفظ...';
+
+  try {
+    await api('student_save', {
+      prayer_date: date,
+      prayers
+    }, studentToken);
+
+    await loadStudentData();
+    renderStats();
+
+    message.textContent = 'تم حفظ تسجيلكِ بنجاح ✓';
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+function renderStats() {
+  const days = Object.keys(studentPrayers);
+
+  const total = days.reduce(
+    (sum, date) => sum + studentPrayers[date].length,
+    0
+  );
+
+  const elapsed = Math.max(
+    0,
+    Math.min(
+      90,
+      Math.floor(
+        (new Date() - new Date(start + 'T00:00:00')) / 86400000
+      ) + 1
+    )
+  );
+
+  document.getElementById('total').textContent = total;
+  document.getElementById('days').textContent = days.length;
+
+  document.getElementById('percent').textContent =
+    Math.round(days.length / 90 * 100) + '%';
+
+  document.getElementById('progress').style.width =
+    (elapsed / 90 * 100) + '%';
+
+  document.getElementById('dayText').textContent =
+    'رحلتكِ من 1 ديسمبر 2026 إلى 28 فبراير 2027 • ' +
+    elapsed + ' / 90 يوماً';
+}
+
+function logoutStudent() {
+  sessionStorage.removeItem('studentToken');
+
+  studentToken = '';
+  currentStudent = '';
+  studentPrayers = {};
+
+  document.getElementById('studentDashboard').classList.add('hidden');
+  document.getElementById('girlArea').classList.remove('hidden');
+  document.getElementById('studentPin').value = '';
+  document.getElementById('loginMsg').textContent =
+    'تم تسجيل الخروج.';
+}
+
+document.getElementById('date').value = start;
+
 </script></body></html>
