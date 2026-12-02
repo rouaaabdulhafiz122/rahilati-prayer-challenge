@@ -106,6 +106,36 @@ const SUPABASE_KEY = 'sb_publishable_AzXaTi2RFCYocJDbHZ-Mew_T0KGpqbH';
   SUPABASE_URL,
   SUPABASE_KEY
 );
+  window.teacherSession = null;
+
+async function teacherLogin() {
+  const email = document.getElementById('teacherEmail').value.trim();
+  const password = document.getElementById('teacherPassword').value;
+  const message = document.getElementById('teacherLoginMessage');
+
+  message.textContent = 'جارٍ تسجيل الدخول...';
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    window.teacherSession = data.session;
+
+    await api('teacher_report');
+
+    document.getElementById('teacherTab').hidden = false;
+    show('teacher');
+
+    message.textContent = '';
+  } catch (error) {
+    window.teacherSession = null;
+    message.textContent = error.message || 'تعذّر تسجيل الدخول.';
+  }
+}
 const FUNCTION_URL = SUPABASE_URL + '/functions/v1/prayer_access';
 
 const start = '2026-12-05';
@@ -174,11 +204,21 @@ if (action === 'teacher_report' || action === 'teacher_add_student') {
   }
 
   return result;
-}
-
 function show(which) {
+  if (which === 'teacher') {
+    const session = window.teacherSession;
+    if (!session) {
+      showTeacherLogin();
+      return;
+    }
+  }
+
   document.getElementById('student').classList.toggle(
     'hidden', which !== 'student'
+  );
+
+  document.getElementById('teacherLogin').classList.toggle(
+    'hidden', which !== 'teacherLogin'
   );
 
   document.getElementById('teacher').classList.toggle(
@@ -188,10 +228,19 @@ function show(which) {
   document.getElementById('studentTab').classList.toggle(
     'active', which === 'student'
   );
+
+  document.getElementById('teacherLoginTab').classList.toggle(
+    'active', which === 'teacherLogin'
+  );
+
   document.getElementById('teacherTab').classList.toggle(
     'active', which === 'teacher'
   );
-} // نهاية show()
+}
+
+function showTeacherLogin() {
+  show('teacherLogin');
+}
 
 function loadGirl() {
   const name = document.getElementById('girl').value.trim();
