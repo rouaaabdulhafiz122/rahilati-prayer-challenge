@@ -212,7 +212,9 @@ if (action === 'teacher_report' || action === 'teacher_add_student') {
     throw new Error(result.message || 'حدث خطأ');
   }
 
-  return result;
+    return result;
+}
+
 function show(which) {
   if (which === 'teacher') {
     const session = window.teacherSession;
