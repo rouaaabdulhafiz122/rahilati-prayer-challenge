@@ -38,6 +38,22 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
   <button id="teacherLoginTab" onclick="showTeacherLogin()">دخول المعلمة</button>
   <button id="teacherTab" hidden onclick="show('teacher')">لوحة المعلمة</button>
 </nav>
+  <section id="teacherLogin" class="content hidden">
+  <div class="panel">
+    <h2>دخول المعلمة 🌷</h2>
+    <p class="muted">أدخلي البريد الإلكتروني وكلمة المرور الخاصة بحساب المعلمة.</p>
+
+    <label for="teacherEmail">البريد الإلكتروني</label>
+    <input id="teacherEmail" type="email" placeholder="Email">
+
+    <label for="teacherPassword">كلمة المرور</label>
+    <input id="teacherPassword" type="password" placeholder="Password">
+
+    <button class="primary" onclick="teacherLogin()">تسجيل الدخول</button>
+
+    <p id="teacherLoginMessage" class="muted"></p>
+  </div>
+</section>
 <section id="student" class="content">
 <div class="panel">
   <h2>أهلاً يا بطلة! 🌷</h2>
