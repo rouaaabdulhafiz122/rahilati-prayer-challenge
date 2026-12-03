@@ -52,6 +52,18 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
     <button class="primary" onclick="teacherLogin()">تسجيل الدخول</button>
 <button type="button" onclick="sendPasswordRecovery()">نسيت كلمة المرور؟</button>
     <p id="teacherLoginMessage" class="muted"></p>
+    <div id="resetPassword" class="hidden">
+  <h3>تعيين كلمة مرور جديدة</h3>
+
+  <label for="newTeacherPassword">كلمة المرور الجديدة</label>
+  <input id="newTeacherPassword" type="password">
+
+  <button class="primary" onclick="updateTeacherPassword()">
+    حفظ كلمة المرور
+  </button>
+
+  <p id="resetPasswordMessage" class="muted"></p>
+</div>
   </div>
 </section>
 <section id="student" class="content">
@@ -134,6 +146,29 @@ async function teacherLogin() {
   } catch (error) {
     window.teacherSession = null;
     message.textContent = error.message || 'تعذّر تسجيل الدخول.';
+  }
+}
+  async function sendPasswordRecovery() {
+  const email = document.getElementById('teacherEmail').value.trim();
+  const message = document.getElementById('teacherLoginMessage');
+
+  if (!email) {
+    message.textContent = 'أدخلي بريد المعلمة الإلكتروني أولاً.';
+    return;
+  }
+
+  message.textContent = 'جارٍ إرسال رسالة الاستعادة...';
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://rouaaabdulhafiz122.github.io/rahilati-prayer-challenge/'
+    });
+
+    if (error) throw error;
+
+    message.textContent = 'تم إرسال رسالة الاستعادة. تحققي من بريدك الإلكتروني.';
+  } catch (error) {
+    message.textContent = error.message;
   }
 }
 const FUNCTION_URL = SUPABASE_URL + '/functions/v1/prayer_access';
