@@ -114,9 +114,16 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
   
 const SUPABASE_URL = 'https://fdekhrkvugvwvoveztfc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_AzXaTi2RFCYocJDbHZ-Mew_T0KGpqbH';
-  const supabaseClient = window.supabase.createClient(
+ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true
+    }
+  }
 );
   window.teacherSession = null;
 supabaseClient.auth.onAuthStateChange((event, session) => {
