@@ -119,7 +119,14 @@ const SUPABASE_KEY = 'sb_publishable_AzXaTi2RFCYocJDbHZ-Mew_T0KGpqbH';
   SUPABASE_KEY
 );
   window.teacherSession = null;
-
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    document.getElementById('resetPassword').classList.remove('hidden');
+    document.getElementById('teacherLoginMessage').textContent =
+      'أدخلي كلمة المرور الجديدة.';
+    showTeacherLogin();
+  }
+});
 async function teacherLogin() {
   const email = document.getElementById('teacherEmail').value.trim();
   const password = document.getElementById('teacherPassword').value;
