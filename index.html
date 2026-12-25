@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -32,7 +33,7 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body><main><div class="shell">
-<header><div class="crown">👑 🌸 👑</div><h1>رحلتي مع الصلاة</h1><p>ثلاثة أشهر من القرب من الله • 5 ديسمبر 2026 – 4 مارس 2027</p></header>
+<header><div class="crown">👑 🌸 👑</div><h1>رحلتي مع الصلاة</h1><p>ثلاثة أشهر من القرب من الله • 1 يناير 2027 – 31 مارس 2027</p></header>
 <nav class="tabs">
   <button id="studentTab" class="active" onclick="show('student')">صفحة المشاركة</button>
   <button id="teacherLoginTab" onclick="showTeacherLogin()">دخول المعلمة</button>
@@ -98,7 +99,7 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
 <div class="stats"><div class="stat"><div class="num" id="total">0</div><div class="muted">صلاة مسجّلة</div></div><div class="stat"><div class="num" id="days">0</div><div class="muted">يوم فيه تسجيل</div></div><div class="stat"><div class="num" id="percent">0%</div><div class="muted">من أيام التحدي</div></div></div>
 <div class="progress"><div class="bar" id="progress"></div></div>
 </div>
-<div class="panel"><h2>صلوات اليوم</h2><label for="date">اختاري التاريخ</label><input type="date" id="date" min="2026-12-05" max="2027-03-04" value="2026-12-05" onchange="loadDay()"><div class="prayers" id="prayers"></div><p class="muted">ضعي علامة بعد أداء الصلاة. يمكنكِ تعديل تسجيل اليوم إذا أخطأتِ.</p><button class="primary" onclick="saveDay()">حفظ تسجيل اليوم</button><span id="saveMsg" class="muted" style="margin-right:10px"></span></div>
+<div class="panel"><h2>صلوات اليوم</h2><label for="date">اختاري التاريخ</label><input type="date" id="date" min="2027-01-01" max="2027-03-31" value="2027-01-01" onchange="loadDay()"><div class="prayers" id="prayers"></div><p class="muted">ضعي علامة بعد أداء الصلاة. يمكنكِ تعديل تسجيل اليوم إذا أخطأتِ.</p><button class="primary" onclick="saveDay()">حفظ تسجيل اليوم</button><span id="saveMsg" class="muted" style="margin-right:10px"></span></div>
 </div>
 <div id="noGirl" class="empty">اختاري اسمكِ أولاً لتبدئي تسجيل صلواتكِ 💗</div>
 </section>
@@ -109,7 +110,7 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
 <label for="newPin">رمز من 6 أرقام</label><input id="newPin" inputmode="numeric" maxlength="6">
 <p><button class="primary" onclick="addGirl()">إضافة</button></p><p id="addMsg" class="muted"></p></div>
 <div class="panel"><h2>متابعة يوم</h2>
-<input type="date" id="reportDate" min="2026-12-05" max="2027-03-04" onchange="drawReport()">
+<input type="date" id="reportDate" min="2027-01-01" max="2027-03-31" onchange="drawReport()">
 <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>الطالبة</th><th>الفجر</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead><tbody id="dayReport"></tbody></table></div></div>
 <div class="panel"><h2>ملخص التحدي</h2><div class="stats"><div class="stat"><div class="num" id="girlsCount">0</div><div class="muted">المشاركات</div></div><div class="stat"><div class="num" id="allPrayers">0</div><div class="muted">مجموع الصلوات</div></div></div>
 <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>الطالبة</th><th>الصلوات</th><th>الأيام المسجلة</th><th>التقدم</th></tr></thead><tbody id="report"></tbody></table></div>
@@ -303,8 +304,8 @@ function exportCSV() {
 
 const FUNCTION_URL = SUPABASE_URL + '/functions/v1/prayer_access';
 
-const start = '2026-12-05';
-const end = '2027-03-04';
+const start = '2027-01-01';
+const end = '2027-03-31';
 
 const prayerNames = [
   'الفجر 🌅',
@@ -505,7 +506,7 @@ function renderStats() {
     (elapsed / 90 * 100) + '%';
 
  document.getElementById('dayText').textContent =
-    'رحلتكِ من 5 ديسمبر 2026 إلى 4 مارس 2027 • ' +
+    'رحلتكِ من 1 يناير 2027 إلى 31 مارس 2027 • ' +
     elapsed + ' / 90 يوماً';
 }
 function logoutStudent() {
