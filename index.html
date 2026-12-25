@@ -103,11 +103,17 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
 <div id="noGirl" class="empty">اختاري اسمكِ أولاً لتبدئي تسجيل صلواتكِ 💗</div>
 </section>
 <section id="teacher" class="content hidden">
-<div class="notice">لوحة المعلمة قيد الإكمال.</div>
-<div class="panel"><h2>إدارة المشاركات</h2><label for="newName">إضافة اسم مشاركة</label><div class="row"><input id="newName" placeholder="اكتبي الاسم الأول أو رمزاً خاصاً"><button class="primary" style="flex:0 0 auto" onclick="addGirl()">إضافة</button></div><p class="muted">يمكنكِ استخدام الاسم الأول أو رمز بدلاً من الاسم الكامل.</p><div id="roster" class="muted"></div></div>
-<div class="panel"><h2>ملخص التحدي</h2><div class="stats"><div class="stat"><div class="num" id="girlsCount">0</div><div class="muted">المشاركات</div></div><div class="stat"><div class="num" id="allPrayers">0</div><div class="muted">مجموع الصلوات المسجلة</div></div></div>
-<div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>المشاركة</th><th>الصلوات</th><th>الأيام المسجلة</th><th>التقدم</th></tr></thead><tbody id="report"></tbody></table></div>
-<button class="primary" onclick="exportCSV()" style="margin-top:14px">تصدير التقرير CSV</button></div>
+<p id="teacherMsg" class="muted"></p>
+<div class="panel"><h2>إضافة طالبة</h2>
+<label for="newName">اسم الطالبة</label><input id="newName">
+<label for="newPin">رمز من 6 أرقام</label><input id="newPin" inputmode="numeric" maxlength="6">
+<p><button class="primary" onclick="addGirl()">إضافة</button></p><p id="addMsg" class="muted"></p></div>
+<div class="panel"><h2>متابعة يوم</h2>
+<input type="date" id="reportDate" min="2026-12-05" max="2027-03-04" onchange="drawReport()">
+<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>الطالبة</th><th>الفجر</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead><tbody id="dayReport"></tbody></table></div></div>
+<div class="panel"><h2>ملخص التحدي</h2><div class="stats"><div class="stat"><div class="num" id="girlsCount">0</div><div class="muted">المشاركات</div></div><div class="stat"><div class="num" id="allPrayers">0</div><div class="muted">مجموع الصلوات</div></div></div>
+<div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>الطالبة</th><th>الصلوات</th><th>الأيام المسجلة</th><th>التقدم</th></tr></thead><tbody id="report"></tbody></table></div>
+<p><button class="primary" onclick="renderTeacher()">تحديث</button> <button onclick="exportCSV()">تنزيل التقرير</button></p></div>
 </section>
 <footer>«الصلاة لقاء يتجدد مع الله» 💗</footer></div></main>
 <script>
@@ -150,8 +156,6 @@ async function teacherLogin() {
     if (error) throw error;
 
     window.teacherSession = data.session;
-
-    await api('teacher_report');
 
     document.getElementById('teacherTab').hidden = false;
     show('teacher');
@@ -214,6 +218,7 @@ function show(which) {
     document.getElementById(id).classList.toggle('hidden', id !== which);
     document.getElementById(id + 'Tab').classList.toggle('active', id === which);
   });
+  if (which === 'teacher') renderTeacher();
 }
 
 function showTeacherLogin() {
@@ -227,6 +232,73 @@ function loadGirl() {
   document.getElementById('girlArea').classList.toggle('hidden', !name);
   document.getElementById('noGirl').classList.toggle('hidden', !!name);
   document.getElementById('loginMsg').textContent = '';
+}
+
+let report = { students: [], prayers: [] };
+
+async function renderTeacher() {
+  const msg = document.getElementById('teacherMsg');
+  msg.textContent = 'جارٍ التحميل...';
+  try {
+    report = await api('teacher_report');
+    drawReport();
+    msg.textContent = '';
+  } catch (error) {
+    msg.textContent = error.message;
+  }
+}
+
+function summary() {
+  return report.students.map(st => {
+    const logs = report.prayers.filter(p => p.student_id === st.id);
+    const days = new Set(logs.map(p => p.prayer_date)).size;
+    return { id: st.id, name: st.display_name, total: logs.length, days, percent: Math.round(days / 90 * 100) + '%' };
+  });
+}
+
+function drawReport() {
+  const date = document.getElementById('reportDate').value;
+  const rows = summary();
+  const empty = n => `<tr><td colspan="${n}">لا توجد طالبات بعد.</td></tr>`;
+  document.getElementById('girlsCount').textContent = rows.length;
+  document.getElementById('allPrayers').textContent = report.prayers.length;
+  document.getElementById('report').innerHTML = rows.map(r =>
+    `<tr><td>${esc(r.name)}</td><td>${r.total}</td><td>${r.days}</td><td>${r.percent}</td></tr>`
+  ).join('') || empty(4);
+  document.getElementById('dayReport').innerHTML = rows.map(r => {
+    const done = report.prayers.filter(p => p.student_id === r.id && p.prayer_date === date).map(p => p.prayer_name);
+    return `<tr><td>${esc(r.name)}</td>${prayerKeys.map(k => `<td>${done.includes(k) ? '✅' : '—'}</td>`).join('')}</tr>`;
+  }).join('') || empty(6);
+}
+
+async function addGirl() {
+  const name = document.getElementById('newName').value.trim();
+  const pin = document.getElementById('newPin').value.trim();
+  const msg = document.getElementById('addMsg');
+  if (!name || !/^[0-9]{6}$/.test(pin)) {
+    msg.textContent = 'أدخلي الاسم ورمزاً من 6 أرقام (بالأرقام الإنجليزية 123456).';
+    return;
+  }
+  msg.textContent = 'جارٍ الإضافة...';
+  try {
+    await api('teacher_add_student', { display_name: name, pin });
+    msg.textContent = 'تمت الإضافة ✓ أرسلي للطالبة اسمها: ' + name + ' ورمزها: ' + pin;
+    document.getElementById('newName').value = '';
+    document.getElementById('newPin').value = '';
+    await renderTeacher();
+  } catch (error) {
+    msg.textContent = error.message;
+  }
+}
+
+function exportCSV() {
+  const rows = [['الاسم', 'الصلوات', 'الأيام المسجلة', 'التقدم'],
+    ...summary().map(r => [r.name, r.total, r.days, r.percent])];
+  const csv = '\ufeff' + rows.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  link.download = 'تقرير-تحدي-الصلاة.csv';
+  link.click();
 }
 
 const FUNCTION_URL = SUPABASE_URL + '/functions/v1/prayer_access';
@@ -453,5 +525,6 @@ function logoutStudent() {
 const now = new Date();
 const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 document.getElementById('date').value = today < start ? start : today > end ? end : today;
+document.getElementById('reportDate').value = document.getElementById('date').value;
 
 </script></body></html>
