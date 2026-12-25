@@ -103,7 +103,7 @@ footer{text-align:center;padding:18px;color:#a16b84;font-size:13px}
 <div id="noGirl" class="empty">اختاري اسمكِ أولاً لتبدئي تسجيل صلواتكِ 💗</div>
 </section>
 <section id="teacher" class="content hidden">
-<div class="notice"><b>وضع النموذج التجريبي:</b> البيانات محفوظة على هذا الجهاز والمتصفح فقط، ولا تصل تلقائياً إلى جهاز المعلمة أو أجهزة الطالبات. لا تستخدميه لجمع بيانات حقيقية قبل ربطه بقاعدة بيانات آمنة ونشره.</div>
+<div class="notice">لوحة المعلمة قيد الإكمال.</div>
 <div class="panel"><h2>إدارة المشاركات</h2><label for="newName">إضافة اسم مشاركة</label><div class="row"><input id="newName" placeholder="اكتبي الاسم الأول أو رمزاً خاصاً"><button class="primary" style="flex:0 0 auto" onclick="addGirl()">إضافة</button></div><p class="muted">يمكنكِ استخدام الاسم الأول أو رمز بدلاً من الاسم الكامل.</p><div id="roster" class="muted"></div></div>
 <div class="panel"><h2>ملخص التحدي</h2><div class="stats"><div class="stat"><div class="num" id="girlsCount">0</div><div class="muted">المشاركات</div></div><div class="stat"><div class="num" id="allPrayers">0</div><div class="muted">مجموع الصلوات المسجلة</div></div></div>
 <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>المشاركة</th><th>الصلوات</th><th>الأيام المسجلة</th><th>التقدم</th></tr></thead><tbody id="report"></tbody></table></div>
@@ -170,6 +170,20 @@ async function teacherLogin() {
     message.textContent = 'أدخلي بريد المعلمة الإلكتروني أولاً.';
     return;
   }
+  message.textContent = 'جارٍ إرسال رسالة الاستعادة...';
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://rouaaabdulhafiz122.github.io/rahilati-prayer-challenge/'
+    });
+
+    if (error) throw error;
+
+    message.textContent = 'تم إرسال رسالة الاستعادة. تحققي من بريدك الإلكتروني.';
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
 async function updateTeacherPassword() {
   const password = document.getElementById('newTeacherPassword').value;
   const message = document.getElementById('resetPasswordMessage');
@@ -194,20 +208,27 @@ async function updateTeacherPassword() {
     message.textContent = error.message || 'تعذّر تغيير كلمة المرور.';
   }
 }
-  message.textContent = 'جارٍ إرسال رسالة الاستعادة...';
 
-  try {
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://rouaaabdulhafiz122.github.io/rahilati-prayer-challenge/'
-    });
-
-    if (error) throw error;
-
-    message.textContent = 'تم إرسال رسالة الاستعادة. تحققي من بريدك الإلكتروني.';
-  } catch (error) {
-    message.textContent = error.message;
-  }
+function show(which) {
+  ['student', 'teacher', 'teacherLogin'].forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== which);
+    document.getElementById(id + 'Tab').classList.toggle('active', id === which);
+  });
 }
+
+function showTeacherLogin() {
+  show('teacherLogin');
+}
+
+function loadGirl() {
+  // عند تغيير الاسم نخرج من الحساب السابق
+  if (studentToken) logoutStudent();
+  const name = document.getElementById('girl').value.trim();
+  document.getElementById('girlArea').classList.toggle('hidden', !name);
+  document.getElementById('noGirl').classList.toggle('hidden', !!name);
+  document.getElementById('loginMsg').textContent = '';
+}
+
 const FUNCTION_URL = SUPABASE_URL + '/functions/v1/prayer_access';
 
 const start = '2026-12-05';
@@ -241,6 +262,8 @@ function esc(s) {
     '"': '&quot;',
     "'": '&#39;'
   }[c]));
+}
+
 async function api(action, data = {}, token = '') {
   const headers = {
     'Content-Type': 'application/json',
@@ -279,6 +302,17 @@ async function api(action, data = {}, token = '') {
 
   return result;
 }
+
+async function studentLogin() {
+  const name = document.getElementById('girl').value.trim();
+  const pin = document.getElementById('studentPin').value.trim();
+  const msg = document.getElementById('loginMsg');
+
+  if (!name || !pin) {
+    msg.textContent = 'أدخلي اسمكِ ورمز الدخول.';
+    return;
+  }
+
   msg.textContent = 'جارٍ التحقق من بيانات الدخول...';
 
   try {
@@ -416,6 +450,8 @@ function logoutStudent() {
     'تم تسجيل الخروج.';
 }
 
-document.getElementById('date').value = start;
+const now = new Date();
+const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+document.getElementById('date').value = today < start ? start : today > end ? end : today;
 
 </script></body></html>
